@@ -1,0 +1,51 @@
+Sub testar_1()
+    Dim empresa As String
+    Dim secuencia As Integer
+    Dim reemplazo As String
+    Dim docCV As Document
+    Set docCV = ActiveDocument
+
+    empresa = Space(0)
+    secuencia = 0
+
+    empresa = StrConv(Trim(Selection.Text), vbProperCase)
+
+    Windows("xxx.docx").Activate
+    Selection.HomeKey Unit:=wdStory
+    Selection.EndKey Unit:=wdStory
+    Selection.MoveUp Unit:=wdLine, Count:=1
+    Selection.MoveRight Unit:=wdCell
+    Selection.TypeText Text:=empresa
+    Selection.MoveLeft Unit:=wdCell
+    secuencia = Int(Selection.Text)
+    Selection.MoveRight Unit:=wdCell
+    Selection.MoveRight Unit:=wdCell
+    Selection.TypeText Text:=Trim(Str(secuencia + 1))
+
+    docCV.Activate
+
+    reemplazo = "Company_0" & Trim(Str(secuencia))
+
+    ' -- Regresar al inicio del documento antes de buscar --
+    Selection.HomeKey Unit:=wdStory
+
+    Selection.Find.ClearFormatting
+    With Selection.Find
+        .Text = empresa
+        .Forward = True
+        .Wrap = wdFindStop          ' detiene al llegar al final, sin dar vuelta
+        .Format = False
+        .MatchCase = False
+        .MatchWholeWord = True
+        .MatchWildcards = False
+        .MatchSoundsLike = False
+        .MatchAllWordForms = False
+    End With
+
+    Do While Selection.Find.Execute
+        Selection.Text = reemplazo
+        Selection.Font.Color = wdColorBlack
+        Selection.Collapse Direction:=wdCollapseEnd  ' avanza tras cada reemplazo
+    Loop
+End Sub
+
